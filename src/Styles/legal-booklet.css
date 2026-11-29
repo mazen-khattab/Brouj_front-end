@@ -366,6 +366,62 @@
 .booklet-position bdi { font-variant-numeric: tabular-nums; color: var(--book-gold-ink); }
 .booklet-position-divider { margin-inline-end: 0.15rem; color: var(--book-gold-ink); }
 
+@media (width >= 64rem) {
+  .home-booklet[data-booklet-pinned] .booklet-runway {
+    max-block-size: var(--booklet-available);
+  }
+  .home-booklet[data-booklet-pinned] .booklet-layout {
+    max-block-size: var(--booklet-available);
+    min-block-size: 0;
+    padding-block: clamp(0.5rem, 1.5svh, 1.25rem);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .home-booklet[data-booklet-pinned] .booklet-reader {
+    max-block-size: 100%;
+    min-block-size: 0;
+    align-self: stretch;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .home-booklet[data-booklet-pinned] .booklet-stage {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    min-block-size: 0;
+    padding: clamp(0.5rem, 1.4svh, 1.4rem);
+  }
+  .home-booklet[data-booklet-pinned] .booklet-tilt {
+    min-block-size: 0;
+    block-size: 100%;
+  }
+  .home-booklet[data-booklet-pinned] .booklet-object {
+    grid-template-rows: minmax(0, 1fr);
+    min-block-size: clamp(18rem, min(36vw, 54svh), 32rem);
+    block-size: 100%;
+  }
+  .home-booklet[data-booklet-pinned] .booklet-sheet,
+  .home-booklet[data-booklet-pinned] .booklet-face {
+    min-block-size: 0;
+  }
+  .home-booklet[data-booklet-pinned] .booklet-face {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .home-booklet[data-booklet-pinned] .booklet-paper {
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: clamp(0.45rem, 1.1svh, 0.8rem);
+    padding: clamp(0.85rem, min(2.3vw, 2.4svh), 2.35rem);
+  }
+  .home-booklet[data-booklet-pinned] .booklet-chapter-heading h3 {
+    font-size: clamp(1.35rem, min(2.65vw, 3.6svh), 2.75rem);
+  }
+  .home-booklet[data-booklet-pinned] .booklet-chapter-heading p,
+  .home-booklet[data-booklet-pinned] .booklet-clauses p,
+  .home-booklet[data-booklet-pinned] .booklet-note {
+    font-size: clamp(0.76rem, 1.6svh, 0.87rem);
+    line-height: 1.5;
+  }
+}
+
 @media (width < 64rem) {
   .booklet-layout {
     inline-size: min(100% - 2 * var(--home-gutter), 40rem);

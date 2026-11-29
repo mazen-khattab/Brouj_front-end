@@ -157,7 +157,7 @@ export function useBookletMotion(sectionRef: RefObject<HTMLElement | null>, book
       const headerSize = `${header}px`;
       if (section.style.getPropertyValue("--navbar-height") !== headerSize) section.style.setProperty("--navbar-height", headerSize);
       const pinned = scrollLinked;
-      section.toggleAttribute("data-booklet-pinned", pinned && single);
+      section.toggleAttribute("data-booklet-pinned", pinned);
       const inset = single ? header : Math.max(header, Math.round((window.innerHeight + header - layout.offsetHeight) / 2));
       const viewport = single && pinned ? layout.offsetHeight + header : window.innerHeight;
       const nextMode = `${single}:${scrollLinked}:${pinned}`;
