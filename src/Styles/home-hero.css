@@ -1,0 +1,299 @@
+.home-hero {
+  --hero-frame-inset: clamp(0.85rem, 2.55vw, 2.5rem);
+  --hero-hairline: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  --hero-reticle: color-mix(in srgb, var(--color-accent) 72%, transparent);
+  --hero-reticle-mark: linear-gradient(var(--hero-reticle), var(--hero-reticle));
+  --hero-ivory: #f8f7f4;
+  --hero-wash: to right;
+  position: relative;
+  overflow-x: clip;
+  perspective: 1400px;
+  background: #ffffff;
+  color: var(--hero-ivory);
+}
+
+.home-hero:dir(rtl) { --hero-wash: to left; }
+
+.home-hero-portal {
+  position: relative;
+  overflow: clip;
+  transform-origin: center top;
+  background: var(--color-primary);
+}
+
+.home-hero-image,
+.home-hero-overlay {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.home-hero-image {
+  object-fit: cover;
+  object-position: center 55%;
+}
+
+.home-hero-overlay {
+  background:
+    linear-gradient(var(--hero-wash),
+      color-mix(in srgb, var(--color-primary) 96%, transparent),
+      color-mix(in srgb, var(--color-primary) 82%, transparent) 33%,
+      color-mix(in srgb, var(--color-primary) 27%, transparent) 68%, transparent),
+    linear-gradient(to top, color-mix(in srgb, var(--color-primary) 70%, transparent), transparent 52%);
+}
+
+.home-hero-frame,
+.hero-film-frame {
+  position: absolute;
+  border: 1px solid var(--hero-hairline);
+  pointer-events: none;
+}
+
+.home-hero-frame { inset: var(--hero-frame-inset); }
+
+:is(.home-hero-frame, .hero-film-frame)::after {
+  --reticle-size: clamp(0.6rem, 1.3vw, 1.1rem);
+  content: "";
+  position: absolute;
+  inset: -1px;
+  background:
+    var(--hero-reticle-mark) top left / var(--reticle-size) 1px,
+    var(--hero-reticle-mark) top right / var(--reticle-size) 1px,
+    var(--hero-reticle-mark) bottom left / var(--reticle-size) 1px,
+    var(--hero-reticle-mark) bottom right / var(--reticle-size) 1px,
+    var(--hero-reticle-mark) top left / 1px var(--reticle-size),
+    var(--hero-reticle-mark) top right / 1px var(--reticle-size),
+    var(--hero-reticle-mark) bottom left / 1px var(--reticle-size),
+    var(--hero-reticle-mark) bottom right / 1px var(--reticle-size);
+  background-repeat: no-repeat;
+}
+
+.home-hero-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.46fr) minmax(0, 0.54fr);
+  align-items: center;
+  gap: clamp(1rem, 2.5vw, 2.5rem);
+  inline-size: min(calc(100% - 2 * max(var(--home-gutter), var(--hero-frame-inset) + 0.5rem)), var(--home-width));
+  min-block-size: calc(100svh - var(--home-hero-header, 4.8rem));
+  padding-block: clamp(3.25rem, 8svh, 7rem) clamp(5.5rem, 11svh, 8rem);
+}
+
+.home-hero-copy { text-align: start; }
+
+.home-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-block-end: clamp(0.85rem, 2.3vh, 1.4rem);
+  color: var(--hero-ivory);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+}
+
+.home-kicker:dir(rtl) { letter-spacing: normal; }
+
+.home-kicker::before {
+  content: "";
+  inline-size: clamp(1.45rem, 3vw, 2.8rem);
+  block-size: 1px;
+  background: var(--color-accent);
+}
+
+.home-hero h1 {
+  font-size: clamp(3.25rem, 6.3vw, 6rem);
+  line-height: 0.96;
+  text-wrap: initial;
+}
+
+.home-page .home-hero:lang(ar) h1 { line-height: 1.19; }
+.home-hero h1:focus { outline: none; }
+
+.home-hero-line { display: block; }
+
+.home-hero-description {
+  max-inline-size: 44ch;
+  margin-block: clamp(1rem, 2.6vh, 1.7rem) clamp(1.25rem, 3.4vh, 2.25rem);
+  font-size: clamp(0.92rem, 1.05vw, 1.05rem);
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+.home-hero-description:lang(ar) { max-inline-size: 36ch; }
+
+.home-hero-action {
+  background: var(--hero-ivory);
+  border-color: var(--hero-ivory);
+  color: var(--color-primary);
+  border-radius: 0;
+}
+
+.home-hero-action:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.home-hero-action:focus-visible { outline-color: var(--hero-ivory); }
+
+.home-hero-stage { padding: 32px; }
+
+.hero-film-entrance {
+  max-inline-size: 40rem;
+  margin-inline: auto;
+}
+
+.hero-film-perspective { perspective: 1200px; }
+
+.hero-film-card {
+  position: relative;
+  aspect-ratio: 8 / 5;
+  transform-style: preserve-3d;
+}
+
+.hero-film-shadow,
+.hero-film-window,
+.hero-film-frame {
+  position: absolute;
+  inset: 0;
+  border-radius: 1px;
+}
+
+.hero-film-shadow {
+  transform: translateZ(-2px);
+  box-shadow: 0 1.3rem 2.5rem -0.55rem rgb(0 0 0 / 0.65);
+  pointer-events: none;
+}
+
+.hero-film-window {
+  overflow: clip;
+  background: var(--color-primary);
+}
+
+.hero-film-media {
+  position: absolute;
+  inset: -2px;
+  transform: scale(1.05);
+}
+
+.hero-film-video,
+.hero-film-poster {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.hero-film-video:fullscreen {
+  object-fit: contain;
+  background: black;
+}
+
+.hero-film-frame {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  transform: translateZ(18px);
+}
+
+.hero-film-controls {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transform: translateZ(30px);
+  background: color-mix(in srgb, var(--color-primary) 92%, transparent);
+  border: 1px solid var(--hero-hairline);
+  border-radius: 1px;
+  color: var(--hero-ivory);
+}
+
+.hero-film-controls p {
+  padding-inline: clamp(0.45rem, 1vw, 0.95rem);
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+.hero-film-transport { display: flex; }
+
+.hero-film-controls button {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-inline-start: 1px solid var(--hero-hairline);
+  transition: background-color 0.3s;
+}
+
+.hero-film-controls button:hover { background: var(--color-primary); }
+.home-shell .hero-film-controls button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -3px;
+}
+
+.hero-film-controls svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.home-hero-scroll {
+  position: absolute;
+  inset-block-end: calc(var(--hero-frame-inset) + 0.5rem);
+  inset-inline-start: calc(50% - 1.375rem);
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 3.25rem;
+  color: var(--color-accent);
+}
+
+.home-hero-scroll span {
+  inline-size: 1px;
+  block-size: 2.25rem;
+  background: currentColor;
+  animation: home-hero-scroll-cue 2.5s ease-in-out 2;
+  transform-origin: center top;
+}
+
+@keyframes home-hero-scroll-cue {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.55); }
+}
+
+/* Let the native fragment link scroll smoothly and update the URL in one step. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.home-page #initiatives:target) { scroll-behavior: smooth; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* Leave room for the 25px travel plus the projected frame and control planes. */
+  .home-hero-stage { padding: clamp(44px, 4vw, 56px); }
+}
+
+@media (width < 1024px) {
+  .home-hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 0;
+    padding-block: clamp(2.25rem, 6svh, 4rem) calc(var(--hero-frame-inset) + 3.25rem);
+  }
+
+  .home-hero-overlay {
+    background: linear-gradient(to bottom,
+      color-mix(in srgb, var(--color-primary) 94%, transparent),
+      color-mix(in srgb, var(--color-primary) 76%, transparent) 45%,
+      color-mix(in srgb, var(--color-primary) 38%, transparent) 76%,
+      color-mix(in srgb, var(--color-primary) 76%, transparent));
+  }
+
+  .home-hero h1 { font-size: clamp(2.3rem, 11.8vw, 5.5rem); }
+  .home-hero-scroll { block-size: 2.5rem; }
+  .home-hero-scroll span { block-size: 1.6rem; }
+}
