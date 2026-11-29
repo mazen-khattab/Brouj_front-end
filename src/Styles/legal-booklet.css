@@ -453,6 +453,10 @@
   .booklet-sheet, .booklet-face { min-block-size: 0; }
   .home-booklet[data-booklet-pinned] .booklet-face { grid-template-rows: minmax(0, 1fr); }
   .home-booklet[data-booklet-pinned] .booklet-paper { min-block-size: 0; }
+  .home-booklet[data-booklet-pinned] .booklet-front .booklet-paper {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
   .booklet-stack, .booklet-binding {
     display: block;
     position: absolute;
