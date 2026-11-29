@@ -101,7 +101,9 @@
 
 .spotlight-surface {
   position: absolute;
-  inset: 0;
+  inset-inline: 0;
+  inset-block-start: calc(var(--spotlight-side-top) * var(--spotlight-morph));
+  block-size: calc(100% * (1 - var(--spotlight-morph)) + var(--spotlight-side-height) * var(--spotlight-morph));
   border: 1px solid var(--spotlight-gold-line);
   border-radius: inherit;
   background: #fff;
@@ -166,16 +168,11 @@
 .home-initiatives .spotlight-tray h3[dir] {
   margin-block-start: 0.45rem;
   color: var(--color-primary);
-  font: 600 clamp(2.1rem, 4.12cqw, 3.5rem) / 1.02 "Cormorant Garamond", Georgia, serif;
+  /* The Latin and Arabic font subsets let mixed-script names share the same heading. */
+  font: 600 clamp(2.1rem, 4.12cqw, 56px) / 1.14 "Cormorant Garamond", Amiri, Georgia, serif;
   text-align: left;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-.home-initiatives .spotlight-tray h3:dir(rtl) {
-  font-family: Amiri, Georgia, serif;
-  font-weight: 700;
-  line-height: 1.24;
   letter-spacing: normal;
+  text-wrap: balance;
 }
 .home-initiatives .spotlight-tray[dir="rtl"] h3 { text-align: right; }
 
