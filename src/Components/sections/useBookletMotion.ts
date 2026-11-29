@@ -4,7 +4,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type Lenis from "lenis";
 
 const singlePageQuery = "(width < 64rem)";
-const mobilePinQuery = "(min-width: 22rem) and (min-height: 42rem)";
 const stepDuration = 1;
 const readingDwell = stepDuration * 0.65;
 const turnDuration = stepDuration - readingDwell;
@@ -140,12 +139,10 @@ export function useBookletMotion(sectionRef: RefObject<HTMLElement | null>, book
     gsap.registerPlugin(ScrollTrigger);
     const sign = direction === "rtl" ? 1 : -1;
     const sheets = Array.from(book.querySelectorAll<HTMLElement>(".booklet-sheet"));
-    const frontPages = Array.from(book.querySelectorAll<HTMLElement>(".booklet-front .booklet-paper"));
     const singlePage = window.matchMedia(singlePageQuery);
-    const tallMobile = window.matchMedia(mobilePinQuery);
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const navigationEase = gsap.parseEase(turnEase);
-    const media = [singlePage, tallMobile, reducedMotion];
+    const media = [singlePage, reducedMotion];
     const navbar = section.closest(".home-shell")?.querySelector<HTMLElement>(":scope > header");
     let scene: gsap.Context | undefined;
     let mode = "";
@@ -159,12 +156,9 @@ export function useBookletMotion(sectionRef: RefObject<HTMLElement | null>, book
       const scrollLinked = !reducedMotion.matches;
       const headerSize = `${header}px`;
       if (section.style.getPropertyValue("--navbar-height") !== headerSize) section.style.setProperty("--navbar-height", headerSize);
-      const mobileCandidate = scrollLinked && single && tallMobile.matches;
-      section.toggleAttribute("data-booklet-pinned", mobileCandidate);
-      const mobileFits = mobileCandidate && frontPages.every((paper) => paper.scrollHeight <= paper.clientHeight + 1);
-      if (mobileCandidate && !mobileFits) section.removeAttribute("data-booklet-pinned");
-      const pinned = scrollLinked && (single ? mobileFits : layout.offsetHeight + header + 24 <= window.innerHeight);
-      const inset = single ? header : Math.round((window.innerHeight + header - layout.offsetHeight) / 2);
+      const pinned = scrollLinked;
+      section.toggleAttribute("data-booklet-pinned", pinned && single);
+      const inset = single ? header : Math.max(header, Math.round((window.innerHeight + header - layout.offsetHeight) / 2));
       const viewport = single && pinned ? layout.offsetHeight + header : window.innerHeight;
       const nextMode = `${single}:${scrollLinked}:${pinned}`;
 
