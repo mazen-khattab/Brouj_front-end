@@ -6,7 +6,7 @@ import "lenis/dist/lenis.css";
 import { useLocale } from "../../Hooks/useLocale";
 
 function animateEditorialSections(page: HTMLElement) {
-  for (const section of page.querySelectorAll<HTMLElement>("#initiatives, #regular-projects, #contact")) {
+  for (const section of page.querySelectorAll<HTMLElement>("#regular-projects, #contact")) {
     const heading = section.querySelector("h2");
     if (heading) gsap.fromTo(heading, { yPercent: 76, clipPath: "inset(0 0 100% 0)" }, {
       yPercent: 0,
@@ -16,12 +16,6 @@ function animateEditorialSections(page: HTMLElement) {
       scrollTrigger: { trigger: heading, start: "top 94%", once: true },
     });
   }
-  const hairline = page.querySelector(".home-project-hairline");
-  if (hairline) gsap.from(hairline, {
-    scaleX: 0,
-    ease: "none",
-    scrollTrigger: { trigger: hairline, start: "top 95%", end: "top 65%", scrub: true },
-  });
   const contact = page.querySelector(".home-contact-grid");
   if (!contact) return;
   gsap.from(contact.querySelectorAll("[data-contact-form]"), {
@@ -70,38 +64,37 @@ export function useHomeMotion(root: RefObject<HTMLDivElement | null>) {
     const page = root.current;
     if (!page || !window.matchMedia || !window.ResizeObserver) return;
     gsap.registerPlugin(ScrollTrigger);
+    const hero = page.querySelector<HTMLElement>(".home-hero");
+    const header = page.closest(".home-shell")?.querySelector<HTMLElement>(":scope > header");
+    const sizeHero = () => {
+      if (hero && header) hero.style.setProperty("--home-hero-header", `${header.offsetHeight}px`);
+    };
+    sizeHero();
+    let frame = 0;
+    const resize = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        sizeHero();
+        ScrollTrigger.refresh();
+      });
+    });
+    resize.observe(page);
+    if (header) resize.observe(header);
+
     const media = gsap.matchMedia();
     const context = gsap.context(() => {
       media.add("(prefers-reduced-motion: no-preference)", () => {
         const lenis = new Lenis({
           lerp: 0.105,
           smoothWheel: true,
-          anchors: true,
           prevent: (node) => node.closest("dialog, [data-lenis-prevent]") !== null,
         });
         scroll.current = lenis;
         const tick = (seconds: number) => lenis.raf(seconds * 1000);
         lenis.on("scroll", ScrollTrigger.update);
         gsap.ticker.add(tick);
-        const hero = page.querySelector(".home-hero")!;
-        gsap.timeline({ defaults: { ease: "power3.out" } })
-          .from(hero.querySelector("h1"), { yPercent: 38, clipPath: "inset(0 0 85% 0)", duration: 1.05 })
-          .from(hero.querySelectorAll("[data-enter]"), { y: 18, opacity: 0, duration: 0.9, stagger: 0.075 }, 0.3);
-        gsap.to(hero.querySelector(".home-hero-media"), {
-          yPercent: 6,
-          ease: "none",
-          scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.9 },
-        });
         animateEditorialSections(page);
-        let frame = 0;
-        const resize = new ResizeObserver(() => {
-          cancelAnimationFrame(frame);
-          frame = requestAnimationFrame(() => ScrollTrigger.refresh());
-        });
-        resize.observe(page);
         return () => {
-          resize.disconnect();
-          cancelAnimationFrame(frame);
           gsap.ticker.remove(tick);
           scroll.current = null;
           lenis.destroy();
@@ -110,6 +103,8 @@ export function useHomeMotion(root: RefObject<HTMLDivElement | null>) {
       media.add("(pointer: fine) and (prefers-reduced-motion: no-preference)", () => magnetizeContactButtons(page));
     }, page);
     return () => {
+      resize.disconnect();
+      cancelAnimationFrame(frame);
       media.revert();
       context.revert();
     };

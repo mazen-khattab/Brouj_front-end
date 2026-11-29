@@ -13,11 +13,11 @@ import { useProjectCardMotion } from "./useProjectCardMotion";
 const illustrations = [places, design, perspective];
 export type CardProject = Pick<ProjectListDto, "id" | "name" | "size"> & { areaName?: string };
 
-export function ProjectCard({ project, index, collection = "initiative" }: { project: CardProject; index: number; collection?: "initiative" | "works" }) {
+export function ProjectCard({ project, index }: { project: CardProject; index: number }) {
   const { t } = useTranslation("home");
   const { locale } = useLocale();
   const card = useRef<HTMLElement>(null);
-  useProjectCardMotion(card, collection, index);
+  useProjectCardMotion(card, index);
   return (
     <article className="home-project" ref={card}>
       <Link to={routePaths.project(project.id)} aria-label={project.name}>

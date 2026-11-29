@@ -9,6 +9,8 @@ import { WorksSection } from "./WorksSection";
 import { ContactSection } from "./ContactSection";
 import { useHomeMotion } from "./useHomeMotion";
 import "../../Styles/home.css";
+import "../../Styles/home-hero.css";
+import "../../Styles/home-spotlight.css";
 import "../../Styles/home-motion.css";
 
 export default function HomePage() {

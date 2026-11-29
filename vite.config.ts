@@ -42,7 +42,7 @@ export default defineConfig(({ command, mode }) => {
     plugins: [react(), tailwindcss()],
     build: { manifest: true },
     // Prepare lazy route dependencies so opening the About scene cannot restart the dev page.
-    optimizeDeps: { include: ['axios', 'gsap', 'gsap/ScrollTrigger', 'lenis', 'embla-carousel-react', '@react-three/fiber', 'three', 'three/addons/environments/RoomEnvironment.js'] },
+    optimizeDeps: { include: ['axios', 'gsap', 'gsap/ScrollTrigger', 'lenis', '@react-three/fiber', 'three', 'three/addons/environments/RoomEnvironment.js'] },
     server: {
       host: "localhost",
       port: 5173,

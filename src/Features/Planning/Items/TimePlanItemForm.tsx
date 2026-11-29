@@ -74,7 +74,7 @@ export function TimePlanItemForm({ id, title, initial, disabled, pending, failur
           error={error("confirmedDate")}
           onValueChange={value => change("confirmedDate", value)}
           dir="ltr"
-          hint={t("confirmedHint")}
+          // hint={t("confirmedHint")}
           required={completed}
         />
       </fieldset>

@@ -32,13 +32,14 @@ for (const locale of ['en', 'ar'] as const) {
     await expect(carousel.getByRole('article')).toHaveCount(3);
     const next = carousel.getByRole('button', { name: copy.projects.next });
     const prev = carousel.getByRole('button', { name: copy.projects.previous });
-    await expect(prev).toBeDisabled();
-    const onMobile = info.project.name.includes('mobile');
-    await next.click();
-    if (onMobile) await next.click();
-    await next.click();
-    await expect(carousel.getByRole('link', {name: 'Garden Residence 4'})).toBeVisible();
-    await expect(next).toBeDisabled();
+    await expect(prev).toBeEnabled();
+    for (const project of [2, 3, 4]) {
+      await next.click();
+      await expect(carousel.locator('[data-slot="active"] h3')).toHaveText(`Garden Residence ${project}`);
+      await expect(carousel.locator('.spotlight-stage')).not.toHaveAttribute('data-moving');
+    }
+    await expect(carousel.getByRole('link', { name: `${copy.projects.details}: Garden Residence 4` })).toBeVisible();
+    await expect(next).toBeEnabled();
     await prev.click();
     await expect(carousel.getByRole('article')).toHaveCount(3);
     const booklet = page.locator('#booklet');
@@ -91,7 +92,7 @@ test('navbar destinations preserve initiative filtering and open the About page'
   await navigation.getByRole('link', { name: 'Projects', exact: true }).click();
   await expect(page.getByRole('tab', { name: 'All projects', exact: true })).toHaveAttribute('aria-selected', 'true');
   await page.goto('/');
-  await page.locator('#initiatives').getByRole('link', { name: 'See all' }).click();
+  await page.locator('#initiatives').getByRole('link', { name: en.projects.viewAll }).click();
   await expect(page.getByRole('tab', { name: 'Initiative projects', exact: true })).toHaveAttribute('aria-selected', 'true');
 });
 
@@ -109,10 +110,9 @@ for (const locale of ['en', 'ar'] as const) {
       await expect(page.locator('#about h2')).toBeVisible();
       if (width < 1024) {
         await expect(page.locator('.home-hero-overlay')).toBeVisible();
-        const imageBounds = (await hero.locator('.home-hero-image').boundingBox())!;
-        const titleBounds = (await hero.getByRole('heading', { level: 1 }).boundingBox())!;
-        expect(titleBounds.y).toBeGreaterThan(imageBounds.y);
-        expect(titleBounds.y + titleBounds.height).toBeLessThan(imageBounds.y + imageBounds.height);
+        const cardBounds = (await hero.locator('.hero-film-card').boundingBox())!;
+        const copyBounds = (await hero.locator('.home-hero-copy').boundingBox())!;
+        expect(copyBounds.y + copyBounds.height).toBeLessThan(cardBounds.y);
         const menu = page.getByRole('button', { name: locale === 'ar' ? 'القائمة' : 'Menu', exact: true });
         await expect(menu).toHaveText('');
         await menu.click();
@@ -127,7 +127,7 @@ for (const locale of ['en', 'ar'] as const) {
       }
       expect(await page.locator('body').innerText()).not.toContain('↗');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      await page.locator('.home-hero-image').evaluate(async (image) => (image as HTMLImageElement).decode());
+      await expect.poll(() => hero.locator('.hero-film-video').evaluate((film: HTMLVideoElement) => film.videoWidth)).toBeGreaterThan(0);
       await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); scrollTo(0, 0); });
       await page.screenshot({ path: info.outputPath(`home-${locale}-${width}.png`), fullPage: true, animations: 'disabled' });
     }
@@ -194,12 +194,12 @@ test('hero layout follows locale direction and respects reduced motion', async (
   await catalogueServer(context);
   await page.addInitScript(() => localStorage.setItem('brouj.locale', 'en'));
   await page.goto('/');
-  await expect(page.locator('.home-hero-image')).toBeVisible();
+  await expect(page.locator('.hero-film-video')).toBeVisible();
   await expect(page.locator('.home-hero')).toHaveCSS('direction', 'ltr');
   await page.getByRole('button', { name: 'Switch to Arabic' }).click();
   await expect(page.locator('.home-hero')).toHaveCSS('direction', 'rtl');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(page.locator('.home-hero-image')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.home-hero-scroll span')).toHaveCSS('animation-name', 'none');
 });
 
 test('all three local films play and return focus when closed', async ({ page, context }) => {
@@ -217,25 +217,6 @@ test('all three local films play and return focus when closed', async ({ page, c
     await expect(dialog).toBeHidden();
     await expect(trigger).toBeFocused();
   }
-});
-
-test('dragging the initiative gallery reveals the following project', async ({ page, context }, info) => {
-  test.skip(info.project.name !== 'chromium', 'Mouse drag complements the mobile navigation checks.');
-  await catalogueServer(context);
-  await seedRouting(page);
-  await page.goto('/');
-  const viewport = page.locator('.home-carousel-viewport');
-  await viewport.scrollIntoViewIfNeeded();
-  const bounds = (await viewport.boundingBox())!;
-  const start = bounds.x + bounds.width * .8;
-  const y = bounds.y + bounds.height * .4;
-  const track = page.locator('.home-project-track');
-  const resting = await track.evaluate(el => getComputedStyle(el).transform);
-  await page.mouse.move(start, y);
-  await page.mouse.down();
-  await page.mouse.move(start + (await page.locator('html').getAttribute('dir') === 'rtl' ? 1 : -1) * bounds.width * .35, y, {steps:12});
-  await page.mouse.up();
-  await expect.poll(() => track.evaluate(el => getComputedStyle(el).transform)).not.toEqual(resting);
 });
 
 test('configured status collections and survey submit through the public API', async ({ page, context }) => {

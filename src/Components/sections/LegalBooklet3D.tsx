@@ -11,22 +11,14 @@ import "../../Styles/legal-booklet.css";
 
 type BookletLocale = keyof LocalizedText;
 
-function ChapterHeading({ chapter, locale }: { chapter: LegalBookletChapter; locale: BookletLocale }) {
-  return (
-    <div className="booklet-chapter-heading">
-      <bdi>{chapter.index}</bdi>
-      <h3>{chapter.title[locale]}</h3>
-      <p>{chapter.summary[locale]}</p>
-    </div>
-  );
-}
-
-function ChapterClauses({ chapter, locale }: { chapter: LegalBookletChapter; locale: BookletLocale }) {
+function ChapterPage({ chapter, locale, total }: { chapter: LegalBookletChapter; locale: BookletLocale; total: string }) {
   return (
     <>
-      <div className="booklet-mobile-heading">
-        <ChapterHeading chapter={chapter} locale={locale} />
-      </div>
+      <header className="booklet-chapter-heading">
+        <div className="booklet-folio"><bdi>{chapter.index} / {total}</bdi></div>
+        <h3>{chapter.title[locale]}</h3>
+        <p>{chapter.summary[locale]}</p>
+      </header>
       <div className="booklet-clauses">
         {chapter.clauses.map(({ heading, body }) => (
           <div key={heading.en}>
@@ -44,10 +36,12 @@ export function LegalBooklet3D({ scroll }: { scroll: RefObject<Lenis | null> }) 
   const { t } = useTranslation("home");
   const { locale, direction } = useLocale();
   const section = useRef<HTMLElement>(null);
+  const bookTiltRef = useRef<HTMLDivElement>(null);
   const { documentCode, edition, eyebrow, title, subtitle, chapters } = legalBooklet;
-  const { page, goTo } = useBookletMotion(section, scroll, direction);
+  const { page, goTo } = useBookletMotion(section, bookTiltRef, scroll, direction);
   const active = chapters[page - 1];
   const canTurn = page < chapters.length;
+  const total = String(chapters.length).padStart(2, "0");
 
   return (
     <section ref={section} id="booklet" className="home-booklet" data-page={page} aria-labelledby="home-terms-title">
@@ -59,12 +53,6 @@ export function LegalBooklet3D({ scroll }: { scroll: RefObject<Lenis | null> }) 
               {title[locale]}
             </h2>
             <p className="booklet-subtitle">{subtitle[locale]}</p>
-            <Link className="booklet-full-link home-action" to={routePaths.terms}>
-              {t("terms.read")}
-              <span aria-hidden="true" className="home-arrow">
-                →
-              </span>
-            </Link>
           </header>
           <div className="booklet-reader">
             <div className="booklet-index" role="group" aria-label={t("terms.chapters")}>
@@ -90,33 +78,55 @@ export function LegalBooklet3D({ scroll }: { scroll: RefObject<Lenis | null> }) 
                 else if (face && canTurn) goTo(page + 1);
               }}
             >
-              <div className="booklet-object">
-                {[undefined, ...chapters].map((chapter, index) => {
-                  const following = chapters[index];
-                  return (
-                    <div className={`booklet-sheet${chapter ? "" : " booklet-hardcover"}`} key={chapter?.id ?? "cover"}>
-                      <div className="booklet-face booklet-front" aria-hidden={page !== index} inert={page !== index}>
-                        <span className="booklet-turn-shadow" aria-hidden="true" />
-                        {chapter ? (
-                          <ChapterClauses chapter={chapter} locale={locale} />
-                        ) : (
-                          <div className="booklet-cover-content">
-                            <div className="booklet-cover-mark">
-                              <BrandEmblem />
+              <div className="booklet-ground" aria-hidden="true" />
+              <div ref={bookTiltRef} className="booklet-tilt">
+                <div className="booklet-object">
+                  <div className="booklet-stack" aria-hidden="true">
+                    <span /><span /><span /><span />
+                  </div>
+                  <div className="booklet-binding" aria-hidden="true" />
+                  {[undefined, ...chapters].map((chapter, index) => {
+                    const following = chapters[index];
+                    return (
+                      <div className={`booklet-sheet${chapter ? "" : " booklet-hardcover"}`} key={chapter?.id ?? "cover"}>
+                        <div className="booklet-face booklet-front" aria-hidden={page !== index} inert={page !== index}>
+                          <div className="booklet-paper">
+                            <span className="booklet-turn-shadow" aria-hidden="true" />
+                            {chapter ? (
+                              <>
+                                <div className="booklet-underprint" aria-hidden="true">
+                                  <BrandEmblem />
+                                  <bdi>{chapter.index}</bdi>
+                                </div>
+                                <div className="booklet-ink">
+                                  <ChapterPage chapter={chapter} locale={locale} total={total} />
+                                </div>
+                              </>
+                            ) : (
+                              <div className="booklet-cover-content">
+                                <div className="booklet-cover-mark"><BrandEmblem /></div>
+                                <p>{title[locale]}</p>
+                                <small>{edition[locale]}</small>
+                                <bdi>{documentCode}</bdi>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        {following && (
+                          <div className="booklet-face booklet-back" aria-hidden="true" inert={page !== index + 1}>
+                            <div className="booklet-paper">
+                              <span className="booklet-turn-shadow" />
+                              <div className="booklet-back-emblem"><BrandEmblem /></div>
+                              <div className="booklet-folio"><bdi>{following.index}</bdi></div>
+                              <p className="booklet-back-quote">{following.summary[locale]}</p>
+                              <bdi className="booklet-back-code">{documentCode}</bdi>
                             </div>
-                            <p>{title[locale]}</p>
-                            <small>{edition[locale]}</small>
-                            <bdi>{documentCode}</bdi>
                           </div>
                         )}
                       </div>
-                      <div className="booklet-face booklet-back" aria-hidden={page !== index + 1} inert={page !== index + 1}>
-                        <span className="booklet-turn-shadow" aria-hidden="true" />
-                        {following && <ChapterHeading chapter={following} locale={locale} />}
-                      </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
             </div>
             <div className="booklet-nav">
@@ -129,7 +139,7 @@ export function LegalBooklet3D({ scroll }: { scroll: RefObject<Lenis | null> }) 
                 {active ? (
                   <>
                     <bdi>{active.index}</bdi>
-                    <span>{active.title[locale]}</span>
+                    <span><span aria-hidden="true" className="booklet-position-divider">—</span> {active.title[locale]}</span>
                   </>
                 ) : (
                   edition[locale]
@@ -142,6 +152,12 @@ export function LegalBooklet3D({ scroll }: { scroll: RefObject<Lenis | null> }) 
               </button>
             </div>
           </div>
+          <Link className="booklet-full-link home-action" to={routePaths.terms}>
+            {t("terms.read")}
+            <span aria-hidden="true" className="home-arrow">
+              →
+            </span>
+          </Link>
         </div>
       </div>
     </section>

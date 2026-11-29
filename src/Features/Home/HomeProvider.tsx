@@ -4,7 +4,22 @@ import { HomeContext, type HomeCollection } from "./HomeContext";
 import { useResourceRead } from "../../Hooks/useResourceRead";
 import { usePublicContentInvalidation } from "../../Realtime/publicContentInvalidation";
 import { getProjects } from "../../Services/Projects";
-import { ProjectType } from "../../Types/contracts";
+import { ProjectType, type ProjectListDto } from "../../Types/contracts";
+
+async function loadInitiatives(signal: AbortSignal) {
+  const readPage = (pageNumber: number) =>
+    getProjects({ query: { projectType: ProjectType.Initiative, pageNumber, pageSize: 100 } }, { signal });
+  const first = await readPage(1);
+  const projects = new Map<string, ProjectListDto>();
+  const collect = (items: ReadonlyArray<ProjectListDto>) => {
+    for (const project of items) {
+      if (project.projectType === ProjectType.Initiative) projects.set(project.id, project);
+    }
+  };
+  collect(first.items);
+  for (let page = 2; page <= first.totalPages; page++) collect((await readPage(page)).items);
+  return [...projects.values()];
+}
 
 function useCollection(projectType: ProjectType): HomeCollection {
   const [page, changePage] = useState(1);
@@ -17,7 +32,7 @@ function useCollection(projectType: ProjectType): HomeCollection {
 }
 
 export function HomeProvider({ children }: { children: ReactNode }) {
-  const initiative = useCollection(ProjectType.Initiative);
+  const initiative = useResourceRead("home-initiative-projects", loadInitiatives);
   const regular = useCollection(ProjectType.Regular);
   const { reload: reloadInitiative } = initiative;
   const { reload: reloadRegular } = regular;

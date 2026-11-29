@@ -65,7 +65,7 @@ export function TimePlanItemStatusForm({ id, title, initial, disabled, pending, 
           error={error("confirmedDate")}
           onValueChange={value => change("confirmedDate", value)}
           dir="ltr"
-          hint={t("confirmedHint")}
+          // hint={t("confirmedHint")}
           required={draft.value.status === "2"}
         />
       </fieldset>

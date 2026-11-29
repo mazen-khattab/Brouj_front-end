@@ -95,7 +95,7 @@ export function WorksSection() {
                 return regular.length ? (
                   <div key={filter + page} className="works-grid">
                     {regular.map((project, index) => (
-                      <ProjectCard key={project.id} project={project} index={index + 1} collection="works" />
+                      <ProjectCard key={project.id} project={project} index={index + 1} />
                     ))}
                   </div>
                 ) : (

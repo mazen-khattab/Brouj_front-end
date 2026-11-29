@@ -1,14 +1,4 @@
 .home-title-mask { overflow: hidden; padding-block-end: 0.08em; }
-.home-project-hairline {
-  display: block;
-  block-size: 1px;
-  margin-block: -0.55rem 1.35rem;
-  background: var(--color-accent);
-  transform-origin: left center;
-}
-.home-page:dir(rtl) .home-project-hairline { transform-origin: right center; }
-
-#initiatives .home-project { perspective: 70rem; }
 .home-page .home-project-image img { transition: none; }
 
 .home-works .home-project-image::after {

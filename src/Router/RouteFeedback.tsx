@@ -7,13 +7,13 @@ import { Button } from "../Components/Button";
 import { routePaths } from "./routePaths";
 import "../Styles/loading.css";
 
-export function RouteHeading({ children }: { children: ReactNode }) {
+export function RouteHeading({ children, title = String(children) }: { children: ReactNode; title?: string }) {
   const { pathname } = useLocation();
   const { t } = useTranslation();
   
   useLayoutEffect(() => {
-    document.title = `${String(children)} · ${t("brand")}`;
-  }, [children, t]);
+    document.title = `${title} · ${t("brand")}`;
+  }, [title, t]);
 
   return (
     <h1 key={pathname} data-route-focus tabIndex={-1} className="text-3xl font-medium leading-relaxed focus:outline-none sm:text-4xl">
