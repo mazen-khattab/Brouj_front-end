@@ -109,6 +109,7 @@
 
 .booklet-stage {
   position: relative;
+  z-index: 2;
   padding: clamp(0.7rem, 1.7vw, 1.65rem);
   perspective: 1800px;
   background: radial-gradient(ellipse at 50% 72%, var(--book-edge), var(--book-paper) 76%);
@@ -202,7 +203,6 @@
   grid-area: 1 / 1;
   transform-style: preserve-3d;
   backface-visibility: hidden;
-  transform: translateZ(0.3px);
 }
 
 .booklet-face:not([inert]) { pointer-events: auto; }
@@ -335,7 +335,12 @@
 }
 
 .home-booklet:lang(ar) .booklet-chapter-heading h3 { font-weight: 700; line-height: 1.27; }
-.booklet-chapter-heading p, .booklet-clauses p, .booklet-note { font-size: 0.87rem; line-height: 1.62; color: var(--home-muted); }
+.booklet-chapter-heading p, .booklet-clauses p, .booklet-note {
+  font-size: 0.87rem;
+  line-height: 1.62;
+  color: color-mix(in srgb, var(--color-primary) 82%, transparent);
+  -webkit-font-smoothing: antialiased;
+}
 .booklet-chapter-heading p { font-weight: 500; }
 .booklet-clauses { display: grid; gap: 0.7rem; }
 .booklet-clauses > div { border-block-start: 1px solid rgb(19 50 74 / 0.08); padding-block-start: 0.65rem; }
@@ -428,7 +433,7 @@
     grid-template-areas: "intro" "reader" "link";
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr auto;
-    gap: clamp(0.55rem, 1.4svh, 0.95rem);
+    gap: clamp(0.35rem, 0.9svh, 0.7rem);
   }
   .home-booklet[data-booklet-pinned] .booklet-runway {
     block-size: var(--booklet-available);
@@ -436,51 +441,53 @@
   .home-booklet[data-booklet-pinned] .booklet-layout {
     block-size: var(--booklet-available);
     min-block-size: 0;
-    padding-block: clamp(0.7rem, 1.8svh, 1.25rem);
+    padding-block: clamp(0.45rem, 1.1svh, 0.9rem);
     grid-template-rows: auto minmax(0, 1fr) auto;
   }
   .booklet-eyebrow {
     gap: 0.55rem;
-    margin-block-end: 0.25rem;
-    font-size: 0.72rem;
+    margin-block-end: 0.15rem;
+    font-size: 0.68rem;
   }
   .booklet-eyebrow::before { inline-size: 1.3rem; }
   .home-booklet .booklet-intro h2 {
     max-inline-size: none;
-    font-size: clamp(1.95rem, 8vw, 3.35rem);
+    font-size: clamp(1.65rem, 6.8vw, 2.85rem);
     line-height: 1.12;
   }
   .home-booklet .booklet-intro h2:lang(ar) { line-height: 1.17; }
   .booklet-subtitle {
     max-inline-size: 58ch;
-    margin-block-start: 0.35rem;
-    font-size: 0.76rem;
-    line-height: 1.5;
+    margin-block-start: 0.25rem;
+    font-size: clamp(0.7rem, 2.9vw, 0.76rem);
+    line-height: 1.4;
   }
   .booklet-reader {
     align-self: stretch;
     min-block-size: 0;
     grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: 0.4rem;
+    gap: 0.3rem;
   }
   .booklet-index { border-inline: 1px solid var(--book-line); }
+  .booklet-index button, .booklet-nav button { min-block-size: 2.35rem; }
   .booklet-nav button:first-child { border-inline-end: 1px solid var(--book-line); }
   .booklet-nav button:last-child { border-inline-start: 1px solid var(--book-line); }
   .booklet-full-link {
-    min-block-size: 2.4rem;
-    padding: 0.35rem 0.8rem;
+    min-block-size: 2.15rem;
+    padding: 0.25rem 0.75rem;
     justify-self: end;
     background: var(--color-background);
-    font-size: 0.77rem;
+    font-size: 0.75rem;
   }
   .booklet-stage {
     display: grid;
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     place-items: center;
     min-block-size: 0;
-    padding-block: clamp(1.1rem, 2.3svh, 1.8rem);
-    padding-inline: clamp(1rem, 4vw, 2.4rem);
+    padding-block: clamp(0.55rem, 1.3svh, 1.25rem);
+    padding-inline: clamp(0.85rem, 3.5vw, 2.2rem);
     perspective-origin: var(--book-outer, right) center;
+    touch-action: pan-y;
     background:
       radial-gradient(ellipse at 48% 82%, rgb(191 174 137 / 0.22), transparent 72%),
       linear-gradient(165deg, var(--color-background), var(--book-paper) 83%);
@@ -498,7 +505,7 @@
     transform: none;
   }
   .home-booklet[data-booklet-pinned] .booklet-tilt {
-    block-size: min(100%, 29rem);
+    block-size: 100%;
   }
   .home-booklet[data-booklet-pinned] .booklet-object {
     grid-template-rows: minmax(0, 1fr);
@@ -509,9 +516,13 @@
   .booklet-sheet, .booklet-face { min-block-size: 0; }
   .home-booklet[data-booklet-pinned] .booklet-face { grid-template-rows: minmax(0, 1fr); }
   .home-booklet[data-booklet-pinned] .booklet-paper { min-block-size: 0; }
-  .home-booklet[data-booklet-pinned] .booklet-front .booklet-paper {
-    overflow-y: auto;
-    overscroll-behavior: contain;
+  .booklet-stage,
+  .booklet-tilt,
+  .booklet-object,
+  .booklet-sheet,
+  .booklet-face,
+  .booklet-paper {
+    touch-action: pan-y;
   }
   .booklet-stack, .booklet-binding {
     display: block;
@@ -580,25 +591,29 @@
     text-align: center;
   }
   .booklet-paper {
-    --book-padding: clamp(0.98rem, 4vw, 2rem);
-    gap: clamp(0.55rem, 1.1svh, 0.85rem);
-    padding-block: clamp(0.75rem, 1.8svh, 1.35rem);
+    --book-padding: clamp(0.85rem, 3.6vw, 1.8rem);
+    gap: clamp(0.35rem, 0.8svh, 0.7rem);
+    padding-block: clamp(0.6rem, 1.3svh, 1.15rem);
     padding-inline: calc(var(--book-padding) + 0.15rem) var(--book-padding);
     background: linear-gradient(155deg, var(--book-paper), var(--color-background) 65%);
   }
   .booklet-hardcover .booklet-front .booklet-paper { border-inline-start: 1px solid var(--book-line); }
   .booklet-cover-content {
-    padding: clamp(1.3rem, 4.1svh, 2.5rem) 1rem;
+    padding: clamp(0.9rem, 2.4svh, 2rem) 0.85rem;
+    gap: 0.45rem;
   }
-  .booklet-cover-content p { font-size: clamp(1.95rem, 7.4vw, 3.1rem); }
-  .booklet-folio { font-size: 0.75rem; }
-  .booklet-chapter-heading h3 { font-size: clamp(1.6rem, 5.8vw, 2.35rem); }
+  .booklet-cover-content p { font-size: clamp(1.65rem, min(6.6vw, 4.2svh), 2.9rem); }
+  .booklet-folio { font-size: 0.72rem; }
+  .booklet-chapter-heading h3 {
+    margin-block: 0.3rem 0.25rem;
+    font-size: clamp(1.3rem, min(5.2vw, 3.3svh), 2.2rem);
+  }
   .booklet-chapter-heading p, .booklet-clauses p, .booklet-note {
-    font-size: clamp(0.73rem, 3.35vw, 0.87rem);
-    line-height: 1.45;
+    font-size: clamp(0.75rem, min(3.25vw, 1.85svh), 0.87rem);
+    line-height: 1.44;
   }
-  .booklet-clauses { gap: 0.45rem; }
-  .booklet-clauses > div { padding-block-start: 0.5rem; }
-  .booklet-clauses h4 { font-size: clamp(0.75rem, 3.42vw, 0.9rem); }
+  .booklet-clauses { gap: 0.35rem; }
+  .booklet-clauses > div { padding-block-start: 0.38rem; }
+  .booklet-clauses h4 { font-size: clamp(0.71rem, min(3.2vw, 1.85svh), 0.88rem); }
   .booklet-position { font-size: clamp(0.7rem, 3.25vw, 0.83rem); }
 }

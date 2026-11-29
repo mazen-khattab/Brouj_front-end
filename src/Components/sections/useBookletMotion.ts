@@ -5,10 +5,10 @@ import type Lenis from "lenis";
 
 const singlePageQuery = "(width < 64rem)";
 const stepDuration = 1;
-const readingDwell = stepDuration * 0.65;
+const readingDwell = stepDuration * 0.38;
 const turnDuration = stepDuration - readingDwell;
 const turnEase = "power2.inOut";
-const mobileTurn = 110;
+const mobileTurn = 125;
 const depthStep = 2;
 const pageLabel = (page: number) => (page === 0 ? "cover" : `chapter-${page}`);
 
@@ -24,7 +24,7 @@ function addFoldShadow(timeline: gsap.core.Timeline, sheet: HTMLElement, start: 
 
 function addSinglePageFlip(timeline: gsap.core.Timeline, from: HTMLElement, to: HTMLElement, sign: number, start: number) {
   const edge = mobileAngleTime(90);
-  const fade = mobileAngleTime(75);
+  const fade = mobileAngleTime(88);
   const inkClearance = mobileAngleTime(84);
   const outgoingPaper = from.querySelectorAll(".booklet-paper");
   const outgoingInk = from.querySelector(".booklet-ink");
@@ -76,7 +76,6 @@ function createBookletTimeline(bookTilt: HTMLElement, book: HTMLElement, ground:
     rotateY: sign * (single ? 12 : 18),
     rotateX: single ? 7 : 10,
     scale: 0.93,
-    transformPerspective: single ? 1200 : 1400,
   };
   gsap.set(book, { x: 0, xPercent: single ? 0 : sign * 25 });
   gsap.set(bookTilt, closedPose);
@@ -216,10 +215,10 @@ export function useBookletMotion(sectionRef: RefObject<HTMLElement | null>, book
               trigger: pinned ? runway : reader,
               start: pinned ? () => `top ${pinInset}px` : "top 82%",
               end: pinned
-                ? () => `+=${Math.round(pinViewport * (single ? 0.64 : 0.82) * timeline.duration())}`
+                ? () => `+=${Math.round(pinViewport * (single ? 1.5 : 1.6) * timeline.duration())}`
                 : () => `center ${Math.round((window.innerHeight + (navbar?.offsetHeight ?? 80)) / 2)}px`,
               pin: pinned,
-              scrub: 1,
+              scrub: 2.6,
               invalidateOnRefresh: true,
               onUpdate: syncScroll,
               onLeave: syncScroll,
