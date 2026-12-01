@@ -7,11 +7,21 @@ import { useAboutMotion } from "./useAboutMotion";
 import "../../Styles/home.css";
 import "../../Styles/about.css";
 
+const engineeringDepartments = ["construction", "design"] as const;
+
 export default function AboutPage() {
   const root = useRef<HTMLDivElement>(null);
   const scroll = useAboutMotion(root);
   const { t } = useTranslation("about");
   const { t: home } = useTranslation("home");
+  const engineeringPartners = engineeringDepartments.map((department) => ({
+    id: department,
+    name: t(`engineeringPartners.${department}.name`),
+    role: t(`engineeringPartners.${department}.role`),
+    initials: t(`engineeringPartners.${department}.initials`),
+    statement: t(`engineeringPartners.${department}.statement`),
+    bio: t(`engineeringPartners.${department}.bio`),
+  }));
   return (
     <div ref={root} className="about-page">
       <AboutHero />
@@ -24,6 +34,13 @@ export default function AboutPage() {
         scroll={scroll}
       />
       <AboutJourney />
+      <LeadershipStackSection
+        id="about-engineering-partners"
+        eyebrow={t("engineeringPartners.eyebrow")}
+        title={t("engineeringPartners.title")}
+        people={engineeringPartners}
+        scroll={scroll}
+      />
       <AboutClosing />
     </div>
   );

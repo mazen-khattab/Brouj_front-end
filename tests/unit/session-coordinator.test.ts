@@ -9,7 +9,7 @@ import type { AuthSessionDto } from '../../src/Types/contracts';
 
 const customer = { id: 'customer-id', fName: 'Customer', lName: 'Fixture', email: 'customer@example.test', phone: '01000000000', identityNumber: '10000000000000' };
 const staff = { id: 'staff-id', name: 'Staff fixture', email: 'staff@example.test', phone: '01000000000', role: 0 as const, deletedAt: null };
-const input = { email: 'customer@example.test', password: 'test-password' };
+const input = { phone: customer.phone, password: 'test-password' };
 const stops: (() => void)[] = [];
 afterEach(async () => { for (const stop of stops.splice(0)) stop(); await Promise.resolve(); });
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>((yes) => { resolve = yes; }); return { promise, resolve }; }
@@ -187,8 +187,8 @@ test('uncertain refresh pauses writes and safe retry never blindly rotates again
 });
 test.each(['loginCustomer', 'registerCustomer', 'loginStaff'] as const)('%s hydrates only server profile data after proof rebinding', async (method) => {
   const f = fixture(); await f.start();
-  const body = { ...input, ...customer, password: 'test-password' };
-  await f.coordinator[method](body);
+  if (method === 'registerCustomer') await f.coordinator.registerCustomer({ ...customer, ...input });
+  else await f.coordinator[method](input);
   expect(f.coordinator.getSnapshot().actor).toBe(method === 'loginStaff' ? 'staff' : 'customer');
   expect(f.services.proof).toHaveBeenCalledTimes(2);
   expect(f.platform.publish).toHaveBeenCalledWith('changed');

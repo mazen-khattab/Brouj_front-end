@@ -2,6 +2,7 @@ import { lazy, Suspense, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { PublicReadPanel } from "../../../Components/PublicReadPanel";
+import { ReservationSummary } from "../../../Components/ReservationSummary";
 import { PageLoading, RouteHeading } from "../../../Router/RouteFeedback";
 import { routePaths } from "../../../Router/routePaths";
 import type { UnitDto } from "../../../Types/contracts";
@@ -46,6 +47,7 @@ function UnitDossier({ unit, reload }: { unit: UnitDto; reload: () => void }) {
       </div>
     </header>
     <article className="home-container ud-dossier">
+      <ReservationSummary counts={unit} scope="unit" />
       <div className="ud-showcase">
         <div className="ud-gallery-column"><UnitGallery key={unit.id} images={unit.images} /></div>
         <UnitDetails unit={unit} />

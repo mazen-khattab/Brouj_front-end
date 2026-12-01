@@ -473,7 +473,7 @@ export interface ItemTemplateListDto {
 
 /** src/Brouj.Application/Common/DTOs/LoginInput.cs */
 export interface LoginInput {
-  email: string;
+  phone: string;
   password: string;
 }
 
@@ -802,8 +802,12 @@ export interface UnitDto {
   trend: string;
   neighborMeterPrice: number | null;
   pricingDate: OffsetDateTime | null;
+  finishingDate: OffsetDateTime | null;
   totalPrice: number;
   percentage: number | null;
+  unitSavingPercentage: number | null;
+  reservationsWithoutOrderCount: number | null;
+  reservationsWithPendingOrderCount: number | null;
   isAvailable: boolean;
   isGarage: boolean;
   garagePrice: number;
@@ -839,6 +843,8 @@ export interface UnitListDto {
   trend: string;
   excellencePercentage: number;
   unitSavingPercentage: number | null;
+  reservationsWithoutOrderCount: number | null;
+  reservationsWithPendingOrderCount: number | null;
   finishingDate: OffsetDateTime | null;
   stages: ReadonlyArray<UnitStageDto>;
   isAvailable: boolean;

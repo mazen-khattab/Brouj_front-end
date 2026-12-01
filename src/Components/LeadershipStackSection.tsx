@@ -6,21 +6,39 @@ import "../Styles/leadership-stack.css";
 
 const leaders = ["ceo", "strategy", "legal"] as const;
 
+interface LeadershipPerson {
+  id: string;
+  name: string;
+  role: string;
+  initials: string;
+  statement: string;
+  bio: string;
+}
+
 interface LeadershipStackSectionProps {
   id: string;
   eyebrow?: string;
   title: string;
   subtitle?: string;
   storyLink?: { to: string; label: string };
+  people?: readonly LeadershipPerson[];
   scroll: LeadershipScroll;
 }
 
-export function LeadershipStackSection({ id, eyebrow, title, subtitle, storyLink, scroll }: LeadershipStackSectionProps) {
+export function LeadershipStackSection({ id, eyebrow, title, subtitle, storyLink, people, scroll }: LeadershipStackSectionProps) {
   const { t, i18n } = useTranslation("home");
   const { t: about } = useTranslation("about");
   const deck = useRef<HTMLDivElement>(null);
   const revealCard = useLeadershipStack(deck, scroll, i18n.resolvedLanguage);
   const titleId = `${id}-title`;
+  const members = people ?? leaders.map((leader) => ({
+    id: leader,
+    name: t(`leadership.${leader}.name`),
+    role: t(`leadership.${leader}.role`),
+    initials: t(`leadership.${leader}.initials`),
+    statement: t(`leadership.${leader}.statement`),
+    bio: about(`leadership.${leader}`),
+  }));
 
   return (
     <section id={id} tabIndex={-1} className="leadership-stack" aria-labelledby={titleId}>
@@ -38,24 +56,24 @@ export function LeadershipStackSection({ id, eyebrow, title, subtitle, storyLink
           )}
         </header>
         <div ref={deck} className="leadership-deck">
-          {leaders.map((leader, index) => {
-            const nameId = `${id}-${leader}-name`;
-            const roleId = `${id}-${leader}-role`;
+          {members.map((person, index) => {
+            const nameId = `${id}-${person.id}-name`;
+            const roleId = `${id}-${person.id}-role`;
             const layer = {
               "--leadership-layer": index,
-              "--leadership-layers-above": leaders.length - index - 1,
+              "--leadership-layers-above": members.length - index - 1,
             } as CSSProperties;
 
             return (
-              <Fragment key={leader}>
+              <Fragment key={person.id}>
                 <div className="leadership-card-anchor" aria-hidden="true" />
-                <article className={`leadership-deck-card leadership-deck-card--${leader}`} style={layer} aria-labelledby={nameId}>
+                <article className={`leadership-deck-card leadership-deck-card--${person.id}`} style={layer} aria-labelledby={nameId}>
                   <div className="leadership-card-panel">
                     <header className="leadership-card-bar">
                       <div className="leadership-card-bar-content">
                         <bdi className="leadership-card-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</bdi>
-                        <h3 id={nameId}>{t(`leadership.${leader}.name`)}</h3>
-                        <span id={roleId} className="leadership-card-role">{t(`leadership.${leader}.role`)}</span>
+                        <h3 id={nameId}>{person.name}</h3>
+                        <span id={roleId} className="leadership-card-role">{person.role}</span>
                       </div>
                       <button type="button" aria-labelledby={nameId} aria-describedby={roleId} onClick={() => revealCard(index)} />
                     </header>
@@ -67,11 +85,11 @@ export function LeadershipStackSection({ id, eyebrow, title, subtitle, storyLink
                             <path d="M44 360V160a116 116 0 0 1 232 0v200" />
                             <path d="M160 20v24M150 32h20M20 160h24m232 0h24M20 360h24m232 0h24" />
                           </svg>
-                          <span>{t(`leadership.${leader}.initials`)}</span>
+                          <span>{person.initials}</span>
                         </div>
                         <div className="leadership-card-copy">
-                          <p className="leadership-statement">{t(`leadership.${leader}.statement`)}</p>
-                          <p className="leadership-bio">{about(`leadership.${leader}`)}</p>
+                          <p className="leadership-statement">{person.statement}</p>
+                          <p className="leadership-bio">{person.bio}</p>
                         </div>
                       </div>
                     </div>

@@ -185,13 +185,15 @@
   "startingMeterPrice": "Starting price per m²",
   "projectSummary": {
     "reservations": "Reservation activity",
-    "withoutOrder": "Reservations without an order",
-    "pendingOrder": "Reservations with a pending order",
+    "withoutOrder": "Number of applicants to the units",
+    "pendingOrder": "Number of confirmed reservations",
     "paymentPlan": "Payment terms",
     "downpayment": "Downpayment from",
     "installment": "Installment from",
     "repaymentPeriod": "Longest repayment period"
   },
+  "reservationCount": "Number of applicants to this unit",
+  "reservationWithOrderCount": "Number of confirmed reservations for this unit",
   "unitSavingPercentage": "Unit saving percentage",
   "trend": "Orientation",
   "excellencePercentage": "Excellence percentage",

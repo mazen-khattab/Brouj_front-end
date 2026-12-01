@@ -114,7 +114,7 @@ test('password validation and wrong-current-password never rotate; success retai
   expect(body).toEqual({ currentPassword: ' old password ', newPassword: ' new password ' });
   await page.locator('#password-currentPassword').fill(' new password '); await page.locator('#password-newPassword').fill(' another password ');
   server.state.passwordMode = 'invalidate'; await page.getByRole('button', { name: 'Update password', exact: true }).click();
-  await expect(page.locator('#auth-email')).toBeVisible(); await expect(page.locator('#password-newPassword')).toHaveCount(0);
+  await expect(page.locator('#auth-phone')).toBeVisible(); await expect(page.locator('#password-newPassword')).toHaveCount(0);
 });
 test('personal orders use the member detail endpoint, and schedules require no reservation prerequisite', async ({ page, context }) => {
   const server = await accountServer(context); await seedRouting(page, 'customer'); await page.goto('/account/orders?status=1');
@@ -138,12 +138,12 @@ test('expired sessions recover once and definitive expiry or logout removes priv
   await expect(page.getByText('R-FIXTURE-ONE', { exact: true }).first()).toBeVisible();
   server.state.expired = true; server.state.rejectRefresh = true;
   await page.getByRole('button', { name: 'Refresh current status', exact: true }).click();
-  await expect(page.locator('#auth-email')).toBeVisible(); await expect(page.getByText('R-FIXTURE-ONE', { exact: true })).toHaveCount(0);
+  await expect(page.locator('#auth-phone')).toBeVisible(); await expect(page.getByText('R-FIXTURE-ONE', { exact: true })).toHaveCount(0);
   server.state.expired = false; server.state.rejectRefresh = false; server.state.actor = 'anonymous'; await signIn(page);
   await expect(page.getByText('R-FIXTURE-ONE', { exact: true }).first()).toBeVisible();
   await openPublicSessionActions(page);
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-  await expect(page.locator('#auth-email')).toBeVisible(); await expect(page.getByText('R-FIXTURE-ONE', { exact: true })).toHaveCount(0);
+  await expect(page.locator('#auth-phone')).toBeVisible(); await expect(page.getByText('R-FIXTURE-ONE', { exact: true })).toHaveCount(0);
   await page.goBack(); await expect(page.getByText('R-FIXTURE-ONE', { exact: true })).toHaveCount(0);
 });
 for (const language of ['ar', 'en'] as const) {

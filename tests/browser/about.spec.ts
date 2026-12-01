@@ -42,8 +42,24 @@ for (const locale of ['en', 'ar'] as const) {
         await expect(page.locator('.about-sculpture-fallback')).toBeVisible();
       }
       await page.screenshot({ path: info.outputPath(`about-hero-${locale}-${width}.png`), animations: 'disabled' });
-      await expect(page.locator('.leadership-deck-card')).toHaveCount(3);
+      await expect(page.locator('#about-leaders .leadership-deck-card')).toHaveCount(3);
       await expect(page.locator('.about-timeline li')).toHaveCount(4);
+      const partners = page.locator('.about-journey + #about-engineering-partners');
+      const partnerCopy = copy.engineeringPartners;
+      await expect(partners.getByRole('heading', { level: 2 })).toHaveText(partnerCopy.title);
+      await expect(partners.locator('.leadership-eyebrow')).toHaveText(partnerCopy.eyebrow);
+      const partnerCards = partners.getByRole('article');
+      await expect(partnerCards).toHaveCount(2);
+      for (const [index, person] of [partnerCopy.construction, partnerCopy.design].entries()) {
+        const card = partnerCards.nth(index);
+        await expect(card.getByRole('heading', { level: 3 })).toHaveText(person.name);
+        await expect(card.locator('.leadership-card-role')).toHaveText(person.role);
+        await expect(card.locator('.leadership-card-portrait span')).toHaveText(person.initials);
+        await expect(card.locator('.leadership-statement')).toHaveText(person.statement);
+        await expect(card.locator('.leadership-bio')).toHaveText(person.bio);
+      }
+      await expect(partnerCards.first().locator('.leadership-card-panel')).toHaveCSS('background-color', 'rgb(19, 50, 74)');
+      await expect(partnerCards.last().locator('.leadership-card-panel')).toHaveCSS('background-color', 'rgb(248, 247, 244)');
       await expect(page.locator('.about-closing a').first()).toHaveAttribute('href', '/projects?projectType=1');
       await expect(page.locator('.about-closing a').last()).toHaveAttribute('href', '/terms');
       await page.locator('.about-closing').scrollIntoViewIfNeeded();
@@ -61,6 +77,8 @@ for (const locale of ['en', 'ar'] as const) {
         await expect(page.locator('.about-sculpture-fallback')).toBeVisible();
       }
       await page.emulateMedia({ reducedMotion: 'reduce' });
+      await expect(partnerCards.first()).toHaveCSS('position', 'static');
+      await expect(partnerCards.last()).toHaveCSS('position', 'static');
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect(canvas).toHaveCount(0);
       await expect(page.locator('.about-scroll > span')).toHaveCSS('animation-name', 'none');

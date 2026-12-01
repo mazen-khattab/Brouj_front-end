@@ -74,13 +74,13 @@ test('reload, back/forward, localized titles, breadcrumbs, focus, scroll and 404
 test('a protected return URL survives login with query and hash, and logout removes the private page', async ({ page, context }) => {
   await routingServer(context); await seedRouting(page);
   await page.goto('/account/reservations/fixture?tab=history#details');
-  await expect(page.locator('#auth-email')).toBeVisible();
+  await expect(page.locator('#auth-phone')).toBeVisible();
   await signIn(page);
   await expect(page).toHaveURL(/\/account\/reservations\/fixture\?tab=history#details$/);
   await expect(heading(page)).toHaveText('Reservation details');
   await openPublicSessionActions(page);
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-  await expect(page.locator('#auth-email')).toBeVisible();
+  await expect(page.locator('#auth-phone')).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Account navigation' })).toHaveCount(0);
 });
 

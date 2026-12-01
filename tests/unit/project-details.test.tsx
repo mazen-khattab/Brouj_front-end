@@ -17,7 +17,7 @@ const id = '30000000-0000-4000-8000-000000000001';
 const images = (count: number) => Array.from({ length: count }, (_, index) => ({ id: `image-${index}`, imagePath: `PRIVATE-STORAGE-${index}`, description: `Photo note ${index + 1}`, sortOrder: index }));
 const page = (number: number, total = 27): PaginationResult<UnitListDto> => ({
   pageNumber: number, pageSize: 12, totalCount: total, totalPages: Math.ceil(total / 12),
-  items: Array.from({ length: Math.min(12, total - (number - 1) * 12) }, (_, index) => ({ id: `${id}-${(number - 1) * 12 + index}`, projectId: id, number: `A-${(number - 1) * 12 + index + 1}`, pricingDate: null, trend: "North", excellencePercentage: 5, unitSavingPercentage: null, finishingDate: null, stages: [], totalPrice: 1230000, meterPrice: 10000, size: 123, floorNumber: 1, isAvailable: true, neighborMeterPrice: null, percentage: null, isGarage: false, garagePrice: 0 })),
+  items: Array.from({ length: Math.min(12, total - (number - 1) * 12) }, (_, index) => ({ id: `${id}-${(number - 1) * 12 + index}`, projectId: id, number: `A-${(number - 1) * 12 + index + 1}`, pricingDate: null, trend: "North", excellencePercentage: 5, unitSavingPercentage: null, finishingDate: null, stages: [], totalPrice: 1230000, meterPrice: 10000, size: 123, floorNumber: 1, isAvailable: true, neighborMeterPrice: null, percentage: null, isGarage: false, garagePrice: 0, reservationsWithoutOrderCount: null, reservationsWithPendingOrderCount: null })),
 });
 
 beforeEach(() => {

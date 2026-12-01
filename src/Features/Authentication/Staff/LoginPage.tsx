@@ -13,8 +13,8 @@ import { ApiError } from "../../../Types/failures";
 import { apiFailureMessage } from "../../../i18n/apiFailures";
 import type { TranslationMessage } from "../../../i18n/resources";
 import type { AuthPageProps } from "../types";
-import { validateLogin } from "./loginValidation";
-const emptyAuthValues: LoginInput = { email: "", password: "" };
+import { validateLogin } from "../loginValidation";
+const emptyAuthValues: LoginInput = { phone: "", password: "" };
 type AuthField = keyof LoginInput;
 type AuthIssue = {
   field: AuthField;
@@ -47,7 +47,7 @@ export default function LoginPage({ onModeChange }: AuthPageProps) {
       setError(undefined);
     }
   }
-  const fields: AuthField[] = ["email", "password"];
+  const fields: AuthField[] = ["phone", "password"];
   const message = error ?? (auth.reason ? { namespace: "auth" as const, key: auth.reason } : undefined);
   function showFailure(failure: unknown) {
     if (!mounted.current) return;
@@ -67,7 +67,8 @@ export default function LoginPage({ onModeChange }: AuthPageProps) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (request.current || auth.pending) return;
-    const next = validateLogin(values);
+    const credentials = { phone: values.phone.trim(), password: values.password };
+    const next = validateLogin(credentials);
     setIssues(next);
     setError(undefined);
     if (next.length) {
@@ -77,7 +78,7 @@ export default function LoginPage({ onModeChange }: AuthPageProps) {
     const controller = new AbortController();
     request.current = controller;
     try {
-      await auth.loginStaff({ email: values.email.trim(), password: values.password }, controller.signal);
+      await auth.loginStaff(credentials, controller.signal);
       if (mounted.current) {
         setValues({ ...emptyAuthValues });
         setIssues([]);
@@ -147,16 +148,17 @@ export default function LoginPage({ onModeChange }: AuthPageProps) {
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <Input
-                id="auth-email"
-                name="email"
-                label={t("email")}
-                value={values.email}
+                id="auth-phone"
+                name="phone"
+                label={t("phone")}
+                value={values.phone}
                 required
                 pending={auth.pending}
-                type="email"
+                type="tel"
+                inputMode="numeric"
                 autoComplete="username"
-                error={issues.find((issue) => issue.field === "email") ? t(issues.find((issue) => issue.field === "email")!.key) : undefined}
-                onChange={(event) => setValues((current) => ({ ...current, email: event.target.value }))}
+                error={issues.find((issue) => issue.field === "phone") ? t(issues.find((issue) => issue.field === "phone")!.key) : undefined}
+                onChange={(event) => setValues((current) => ({ ...current, phone: event.target.value }))}
               />
             </div>
             <div className="sm:col-span-2">

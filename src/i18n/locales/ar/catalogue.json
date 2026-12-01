@@ -185,13 +185,15 @@
   "startingMeterPrice": "بداية سعر المتر",
   "projectSummary": {
     "reservations": "نشاط الحجز",
-    "withoutOrder": "حجوزات دون طلب",
-    "pendingOrder": "حجوزات بطلبات قيد الانتظار",
+    "withoutOrder": "عدد المتقدمين على الوحدات",
+    "pendingOrder": "عدد تأكيد الحجز",
     "paymentPlan": "شروط السداد",
     "downpayment": "مقدم يبدأ من",
     "installment": "قسط يبدأ من",
     "repaymentPeriod": "فترة سداد تصل الى"
   },
+  "reservationCount": "عدد المتقدمين على هذه الوحدة",
+  "reservationWithOrderCount": "عدد تأكيد الحجز لهذه الوحدة",
   "unitSavingPercentage": "نسبة التوفير للوحدة",
   "trend": "الجهة",
   "excellencePercentage": "نسبة التميز",
