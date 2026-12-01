@@ -4,7 +4,7 @@ import { HeroSection } from "./HeroSection";
 import { ProjectCarousel } from "./ProjectCarousel";
 import { LegalBooklet3D } from "../../Components/sections/LegalBooklet3D";
 import { AboutSection } from "./AboutSection";
-import { FilmsSection } from "./FilmsSection";
+// import { FilmsSection } from "./FilmsSection";
 import { WorksSection } from "./WorksSection";
 import { ContactSection } from "./ContactSection";
 import { useHomeMotion } from "./useHomeMotion";
@@ -23,7 +23,7 @@ export default function HomePage() {
         <ProjectCarousel />
         <LegalBooklet3D scroll={scroll} />
         <AboutSection scroll={scroll} />
-        <FilmsSection />
+        {/* <FilmsSection /> */}
         <WorksSection />
         <ContactSection />
       </div>

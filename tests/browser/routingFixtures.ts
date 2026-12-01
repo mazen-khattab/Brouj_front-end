@@ -37,7 +37,7 @@ export async function seedRouting(page: Page, actor: TestActor = 'anonymous', la
   }, { actor, language });
 }
 export async function signIn(page: Page) {
-  await page.locator('#auth-email').fill('fixture@example.test');
+  await page.locator('#auth-phone').fill('01000000000');
   await page.locator('#auth-password').fill('fixture-password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 }

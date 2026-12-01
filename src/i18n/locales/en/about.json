@@ -32,6 +32,24 @@
     "execution": { "title": "Project execution", "body": "Translate architectural thinking into project planning and development, keeping design intent connected to the details." },
     "expansion": { "title": "Ongoing expansion", "body": "Carry the learning forward. Explore opportunities to extend the initiative while keeping its founding principles in view." }
   },
+  "engineeringPartners": {
+    "eyebrow": "Our Engineering Implementation Partners",
+    "title": "Brouj Constructure",
+    "construction": {
+      "name": "Eng. Omar El-Masry",
+      "role": "Head of Construction Department",
+      "initials": "OM",
+      "statement": "Leading the work on site, from mobilization through handover.",
+      "bio": "Omar coordinates site teams, reviews construction progress, and oversees quality checks at each stage of the build."
+    },
+    "design": {
+      "name": "Eng. Salma Farid",
+      "role": "Head of Design Department",
+      "initials": "SF",
+      "statement": "Turning architectural concepts into drawings that site teams can build from.",
+      "bio": "Salma coordinates architectural and engineering drawings and works with the construction team to resolve design details during the build."
+    }
+  },
   "closing": {
     "eyebrow": "Your next step",
     "title": "See the vision take shape.",

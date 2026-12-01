@@ -55,7 +55,8 @@ for (const locale of ['en', 'ar'] as const) {
     ] as const) {
       await page.goto(path);
       await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
-      await expect(page.locator('#auth-email')).toBeEnabled();
+      const identifier = page.locator(mode === 'register' ? '#auth-email' : '#auth-phone');
+      await expect(identifier).toBeEnabled();
       await expect(page.locator('main img')).toHaveCount(0);
       await expect(page.locator('main aside')).toHaveCount(0);
       await expect(page.locator('html')).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr');
@@ -63,9 +64,9 @@ for (const locale of ['en', 'ar'] as const) {
       await page.evaluate(() => document.fonts.ready);
       await page.screenshot({ path: info.outputPath(`auth-${mode}-${locale}.png`), fullPage: true, animations: 'disabled', scale: 'css' });
       if (mode === 'customer') {
-        await page.locator('#auth-email').fill('visitor@example.test');
+        await identifier.fill('01200000001');
         await page.getByRole('button', { name: locale === 'ar' ? 'التبديل إلى الإنجليزية' : 'Switch to Arabic' }).click();
-        await expect(page.locator('#auth-email')).toHaveValue('visitor@example.test');
+        await expect(identifier).toHaveValue('01200000001');
         await expect(page.getByRole('link', { name: locale === 'ar' ? enAuth.registerTab : arAuth.registerTab, exact: true })).toHaveAttribute('href', '/register?returnTo=%2Faccount');
         await page.getByRole('button', { name: locale === 'ar' ? 'Switch to Arabic' : 'التبديل إلى الإنجليزية' }).click();
       }

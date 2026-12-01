@@ -76,7 +76,7 @@ for (const language of ['ar', 'en'] as const) {
           await page.getByRole('button', { name: copy.menu, exact: true }).click();
         }
         await page.getByRole('button', { name: language === 'ar' ? 'تسجيل الخروج' : 'Sign out', exact: true }).click();
-        await expect(page.locator('#auth-email')).toBeVisible();
+        await expect(page.locator('#auth-phone')).toBeVisible();
       }
       // The development server's own HMR WebSocket is expected; the application starts none.
       expect(socketRequests.every((url) => new URL(url).host === `localhost:${process.env.BROUJ_TEST_PORT ?? '5173'}`)).toBe(true);

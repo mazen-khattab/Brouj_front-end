@@ -1,5 +1,5 @@
 import { expect, test } from './test';
-import { catalogueIds as ids, cataloguePaymentPlan, catalogueProject, catalogueServer, initiativePaymentPlan } from './catalogueFixtures';
+import { catalogueIds as ids, cataloguePaymentPlan, catalogueProject, catalogueServer, catalogueUnit, initiativePaymentPlan } from './catalogueFixtures';
 import { ProjectType } from '../../src/Types/contracts';
 import { routingServer, seedRouting, signIn } from './routingFixtures';
 import { openProjectFilters } from './projectFilterActions';
@@ -201,9 +201,13 @@ for (const language of ['ar', 'en'] as const) {
     server.state.unitPaymentPlan = true;
     await seedRouting(page, 'anonymous', language);
     await page.goto(`/projects/${ids.project}/units/${ids.unit}`);
+    const catalogue = language === 'ar' ? arCatalogue : enCatalogue;
     const plan = page.getByRole('region', { name: language === 'ar' ? 'خطة السداد' : 'Payment plan', exact: true });
     const details = page.getByRole('region', { name: language === 'ar' ? 'تفاصيل الوحدة' : 'Unit details', exact: true });
     await expect(details.locator('xpath=following-sibling::*[1]').and(plan)).toBeVisible();
+    await expect(page.getByRole('region', { name: catalogue.projectSummary.reservations, exact: true })).toHaveCount(0);
+    await expect(details.getByText(catalogue.PricingDate, { exact: true }).locator('..').locator('dd')).toHaveText(catalogue.priceUnavailable);
+    await expect(details.getByText(catalogue.unitSavingPercentage, { exact: true }).locator('..').locator('dd')).toHaveText(catalogue.priceUnavailable);
     await expect(plan.getByRole('heading', { level: 3 })).toHaveText(cataloguePaymentPlan.map((row) => row.installmentName));
     const formatter = new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 4 });
     for (const [index, row] of cataloguePaymentPlan.entries()) {
@@ -224,9 +228,24 @@ for (const language of ['ar', 'en'] as const) {
     const labels = catalogue.paymentPlan;
     const plan = page.getByRole('region', { name: labels.title, exact: true });
     const details = page.getByRole('region', { name: catalogue.unitDetails, exact: true });
+    const reservations = page.getByRole('region', { name: catalogue.projectSummary.reservations, exact: true });
+    await expect(page.locator('.ud-dossier > :first-child').and(reservations)).toBeVisible();
+    await expect(reservations.locator('dt')).toHaveText([catalogue.reservationCount, catalogue.reservationWithOrderCount]);
+    const number = new Intl.NumberFormat(language);
+    await expect(reservations.locator('dd')).toHaveText([number.format(128), number.format(0)]);
     await expect(details.locator('xpath=following-sibling::*[1]').and(plan)).toBeVisible();
     await expect(plan.getByRole('heading', { level: 3 })).toHaveText(initiativePaymentPlan.map((row) => row.stageName));
     const percentage = new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 4 });
+    const date = new Intl.DateTimeFormat(language, { dateStyle: 'medium', calendar: 'gregory', timeZone: 'Africa/Cairo' });
+    for (const [label, value] of [
+      [catalogue.trend, catalogueUnit.trend],
+      [catalogue.excellencePercentage, percentage.format(catalogueUnit.excellencePercentage / 100)],
+      [catalogue.PricingDate, date.format(new Date(catalogueUnit.pricingDate!))],
+      [catalogue.finishingDate, date.format(new Date(catalogueUnit.finishingDate!))],
+      [catalogue.unitSavingPercentage, percentage.format(catalogueUnit.unitSavingPercentage! / 100)],
+    ] as const) {
+      await expect(details.getByText(label, { exact: true }).locator('..').locator('dd')).toHaveText(value);
+    }
     const currency = loadEnv('development', process.cwd(), 'VITE_').VITE_BUSINESS_CURRENCY;
     const amount = new Intl.NumberFormat(language, { maximumFractionDigits: 4, ...(currency && { style: 'currency', currency }) });
     for (const [index, row] of initiativePaymentPlan.entries()) {

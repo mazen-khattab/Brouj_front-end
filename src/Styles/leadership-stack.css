@@ -69,19 +69,19 @@
   --leadership-bio-ink: var(--home-muted);
 }
 
-.leadership-deck-card--ceo {
+.leadership-deck-card:first-of-type {
   --leadership-panel: var(--color-primary);
   --leadership-ink: var(--color-background);
   --leadership-bio-ink: var(--leadership-alabaster);
 }
 
-.leadership-deck-card--strategy { --leadership-panel: var(--leadership-alabaster); }
+.leadership-deck-card:nth-of-type(2) { --leadership-panel: var(--leadership-alabaster); }
 
 .leadership-deck[data-stacking] .leadership-deck-card {
   position: sticky;
   inset-block-start: calc(var(--leadership-pin-start) + var(--leadership-layer) * var(--leadership-strip));
   z-index: calc(10 * (var(--leadership-layer) + 1));
-  /* Equalize the pinned bottom edges so all three strips release together. */
+  /* Equalize the pinned bottom edges so the strips release together. */
   padding-block-end: calc(var(--leadership-layers-above) * var(--leadership-strip));
   pointer-events: none;
 }
@@ -216,7 +216,7 @@
   text-shadow: 1px 2px 0 var(--leadership-line);
 }
 
-.leadership-deck-card--ceo .leadership-card-portrait span { color: var(--color-accent); }
+.leadership-deck-card:first-of-type .leadership-card-portrait span { color: var(--color-accent); }
 
 .leadership-card-copy { max-inline-size: 50ch; }
 

@@ -64,9 +64,9 @@ for (const locale of ['ar', 'en'] as const) {
       await page.goto('/');
 
       for (const route of ['home', 'about'] as const) {
-        const section = page.locator('.leadership-stack');
+        const section = page.locator(route === 'home' ? '#about' : '#about-leaders');
         const deck = section.locator('.leadership-deck');
-        const next = page.locator(route === 'home' ? '.home-films' : '.about-journey');
+        const next = section.locator('xpath=following-sibling::*[1]');
         const storyLink = section.getByRole('link', { name: copy.about.readMore });
         await expect(section.getByRole('heading', { level: 2 })).toHaveText(copy.leadership.title);
         await expect(section.locator('.leadership-eyebrow')).toHaveText(route === 'home' ? copy.leadership.eyebrow : about.leadership.eyebrow);
@@ -138,6 +138,13 @@ for (const locale of ['ar', 'en'] as const) {
           await expect(page).toHaveURL(/\/about$/);
         }
       }
+
+      const partners = page.locator('#about-engineering-partners .leadership-deck');
+      await expect(partners).toHaveAttribute('data-stacking', 'true');
+      await scrollToCard(partners, 1);
+      await expect.poll(() => shownLayers(partners, 1)).toEqual({
+        pinned: true, visible: true, aligned: true, fits: true, uncoveredBody: true,
+      });
 
       await page.goBack();
       await expect(page.locator('#about .leadership-deck')).toHaveAttribute('data-stacking', 'true');

@@ -20,7 +20,9 @@ export const catalogueProject: ProjectDto = {
 export const catalogueUnit: UnitDto = {
   id: catalogueIds.unit, projectId: catalogueIds.project, number: 'A-204', meterPrice: 999, floorNumber: 2,
   size: 100, neighborMeterPrice: 1250, totalPrice: 1234567.89, percentage: 9.876543,
-  excellencePercentage: 0, trend: '', pricingDate: '2026-11-25T12:30:00Z',
+  excellencePercentage: 0, trend: 'North', pricingDate: '2026-11-25T12:30:00Z',
+  finishingDate: '2027-12-01T12:00:00Z', unitSavingPercentage: 20.08,
+  reservationsWithoutOrderCount: 128, reservationsWithPendingOrderCount: 0,
   isAvailable: true, isGarage: false, garagePrice: 0,
   amenities: [{ name: 'Balcony', value: 'Garden view' }], images: catalogueProject.images,
   paymentPlan: [],
@@ -96,6 +98,10 @@ export async function catalogueServer(context: BrowserContext) {
       : state.projectDetail);
     if (path.startsWith('/units/')) return state.missingUnit || query.get('projectId') !== catalogueIds.project ? fail(404) : ok({
       ...catalogueUnit, isAvailable: state.unitAvailable,
+      ...(state.unitPaymentPlan && {
+        neighborMeterPrice: null, pricingDate: null, percentage: null, unitSavingPercentage: null,
+        reservationsWithoutOrderCount: null, reservationsWithPendingOrderCount: null,
+      }),
       ...(state.initiativePaymentPlan && { percentage: 10 }),
       paymentPlan: state.unitPaymentPlan ? cataloguePaymentPlan : state.initiativePaymentPlan ? initiativePaymentPlan : catalogueUnit.paymentPlan,
     });

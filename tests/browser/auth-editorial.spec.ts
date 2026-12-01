@@ -24,10 +24,11 @@ for (const locale of ['en', 'ar'] as const) {
       ] as const) {
         await page.goto(path);
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
-        await expect(page.locator('#auth-email')).toBeEnabled();
+        const identifier = page.locator(mode === 'register' ? '#auth-email' : '#auth-phone');
+        await expect(identifier).toBeEnabled();
         await expect.poll(() => page.locator('.auth-title-mask h1').evaluate(el => Math.round(new DOMMatrixReadOnly(getComputedStyle(el).transform).m42))).toBe(0);
-        await expect(page.locator('#auth-email')).toHaveCSS('border-radius', '2px');
-        await expect(page.locator('#auth-email')).toHaveAttribute('dir', 'ltr');
+        await expect(identifier).toHaveCSS('border-radius', '2px');
+        await expect(identifier).toHaveAttribute('dir', 'ltr');
         await expect(page.locator('.auth-page')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
         if (width === 1440) {
           await expect(page.locator('.auth-story')).toBeVisible();
@@ -41,16 +42,16 @@ for (const locale of ['en', 'ar'] as const) {
         await page.evaluate(() => document.fonts.ready);
         await page.screenshot({ path: info.outputPath(`auth-${mode}-${locale}-${width}.png`), fullPage: true, animations: 'disabled', style: 'a[href="#route-content"] { visibility: hidden; }' });
         if (mode === 'customer') {
-          await page.locator('#auth-email').fill('visitor@example.test');
+          await identifier.fill('01200000001');
           await page.locator('.auth-header button').click();
-          await expect(page.locator('#auth-email')).toHaveValue('visitor@example.test');
+          await expect(identifier).toHaveValue('01200000001');
           await expect(page.locator('.auth-alternatives a').first()).toHaveAttribute('href', '/register?returnTo=%2Faccount');
           await page.locator('.auth-header button').click();
-          await page.locator('#auth-email').fill('');
+          await identifier.fill('');
         }
         await page.getByRole('button', { name: mode === 'register' ? copy.register : copy.signIn, exact: true }).click();
         await expect(page.getByRole('alert')).toBeVisible();
-        await expect(page.locator(mode === 'register' ? '#auth-fName' : '#auth-email')).toBeFocused();
+        await expect(page.locator(mode === 'register' ? '#auth-fName' : '#auth-phone')).toBeFocused();
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await expect(page.locator('.auth-title-mask h1')).toBeVisible();
         await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -79,7 +80,7 @@ for (const locale of ['en', 'ar'] as const) {
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await expect(full.locator('.page-loading-pillars i').first()).toHaveCSS('animation-name', 'none');
       } finally { releaseLogin(); }
-      await expect(page.locator('#auth-email')).toBeEnabled();
+      await expect(page.locator('#auth-phone')).toBeEnabled();
       let releaseProjects!: () => void;
       const projectGate = new Promise<void>(resolve => { releaseProjects = resolve; });
       await page.route(/\/src\/Features\/Projects\/Public\/ProjectPage\.tsx(?:\?.*)?$/, async route => {

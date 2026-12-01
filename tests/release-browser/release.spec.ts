@@ -111,7 +111,7 @@ test('production hosting has safe headers, asset cache/404 behavior, no dev rout
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
   }
   await page.goto('/account/orders');
-  await expect(page.locator('#auth-email')).toBeVisible();
+  await expect(page.locator('#auth-phone')).toBeVisible();
 });
 
 test('failed production lazy chunk offers reload and recovers without exposing a development screen', async ({ page, context }) => {

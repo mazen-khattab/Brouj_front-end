@@ -58,7 +58,7 @@ async function protectedRead(page: Page, count = 1) {
 
 for (const language of ['ar', 'en'] as const) {
   test(`authentication pages and validation review in ${language}`, async ({ page, context }, testInfo) => {
-    await serverMock(context); await locale(page, language); await page.goto('/__auth');
+    const server = await serverMock(context); await locale(page, language); await page.goto('/__auth');
     const english = language === 'en';
     const modes = [
       ['customer', english ? 'Customer sign in' : 'دخول العملاء'],
@@ -67,14 +67,28 @@ for (const language of ['ar', 'en'] as const) {
     ] as const;
     for (const [mode, label] of modes) {
       await page.getByRole('button', { name: label, exact: true }).click();
-      await expect(page.getByLabel(english ? 'Email address' : 'البريد الإلكتروني', { exact: true })).toBeVisible();
+      const emailLabel = english ? 'Email address' : 'البريد الإلكتروني';
+      const phoneLabel = english ? 'Mobile number' : 'رقم الهاتف المحمول';
+      const identifier = page.getByLabel(mode === 'register' ? emailLabel : phoneLabel, { exact: true });
+      await expect(identifier).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       await page.locator('main img').evaluateAll(async (nodes) => { await Promise.all(nodes.map((node) => node instanceof HTMLImageElement ? node.decode() : Promise.resolve())); });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await expect(page.locator('html')).toHaveAttribute('dir', english ? 'ltr' : 'rtl');
-      expect(await page.locator('#auth-email').evaluate((element) => getComputedStyle(element).borderTopLeftRadius)).toBe('2px');
-      await expect(page.locator('#auth-email')).toHaveAttribute('dir', 'ltr');
+      await expect(identifier).toHaveCSS('border-top-left-radius', '2px');
+      await expect(identifier).toHaveAttribute('dir', 'ltr');
       await page.screenshot({ path: testInfo.outputPath(`auth-${language}-${mode}.png`), fullPage: true, animations: 'disabled' });
+      if (mode !== 'register') {
+        await expect(page.getByLabel(emailLabel, { exact: true })).toHaveCount(0);
+        await expect(identifier).toHaveAttribute('type', 'tel');
+        await expect(identifier).toHaveAttribute('inputmode', 'numeric');
+        await identifier.fill('visitor@example.test');
+        await page.getByLabel(english ? 'Password' : 'كلمة المرور', { exact: true }).fill('x');
+        await page.getByRole('button', { name: english ? 'Sign in' : 'تسجيل الدخول', exact: true }).click();
+        await expect(identifier).toHaveAttribute('aria-invalid', 'true');
+        await expect(identifier).toBeFocused();
+        expect(server.calls.filter((call) => call.path.endsWith('/login'))).toHaveLength(0);
+      }
     }
     await page.getByRole('button', { name: english ? 'Create an account' : 'إنشاء حساب', exact: true }).click();
     await page.getByRole('button', { name: english ? 'Create account' : 'إنشاء الحساب', exact: true }).click();
@@ -100,20 +114,24 @@ test('registration submits only actual fields, clears credentials, requires logo
   await expect(page.locator('#auth-password')).toHaveCount(0);
   await expect(page.getByText('Sign out of the current session before signing in with another account.')).toBeVisible();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-  await expect(page.locator('#auth-email')).toHaveValue('');
+  await expect(page.locator('#auth-phone')).toHaveValue('');
   await expect(page.locator('#auth-password')).toHaveValue('');
-  await page.locator('#auth-email').fill('staff@example.test'); await page.locator('#auth-password').fill('x');
+  await page.locator('#auth-phone').fill(staff.phone); await page.locator('#auth-password').fill('x');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByText('Super administrator', { exact: true })).toBeVisible();
+  expect(server.calls.find((call) => call.path === '/api/v1/auth/users/login')?.body).toEqual({ phone: staff.phone, password: 'x' });
 });
 
 test('invalid credentials preserve edits and logout failure never claims server revocation', async ({ page, context }) => {
   const server = await serverMock(context); server.state.invalidLogin = true;
   await locale(page, 'en'); await page.goto('/__auth');
-  await page.locator('#auth-email').fill('customer@example.test'); await page.locator('#auth-password').fill('x');
+  const enteredPhone = ` ${customer.phone} `;
+  const password = ' x ';
+  await page.locator('#auth-phone').fill(enteredPhone); await page.locator('#auth-password').fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByText('The sign-in details are incorrect.')).toBeVisible();
-  await expect(page.locator('#auth-email')).toHaveValue('customer@example.test');
+  await expect(page.locator('#auth-phone')).toHaveValue(enteredPhone);
+  expect(server.calls.find((call) => call.path === '/api/v1/auth/customers/login')?.body).toEqual({ phone: customer.phone, password });
   server.state.invalidLogin = false;
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByText('You are signed in as Customer Fixture.')).toBeVisible();
@@ -150,8 +168,8 @@ for (const channel of ['broadcast', 'storage'] as const) {
     await expect(peer.getByText('You are signed in as Customer Fixture.')).toBeVisible();
     expect(server.calls.filter((call) => call.path.endsWith('/refresh'))).toHaveLength(1);
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-    await expect(page.locator('#auth-email')).toBeVisible();
-    await expect(peer.locator('#auth-email')).toBeVisible();
+    await expect(page.locator('#auth-phone')).toBeVisible();
+    await expect(peer.locator('#auth-phone')).toBeVisible();
     await expect(peer.getByText('You are signed in as Customer Fixture.')).toHaveCount(0);
   });
 }
@@ -163,7 +181,7 @@ test('without Web Locks, expired sessions require manual sign-in and never rotat
   await expect(page.getByText('Automatic session renewal is unavailable in this browser. Sign out, then sign in again.')).toBeVisible();
   expect(server.calls.filter((call) => call.path.endsWith('/refresh'))).toHaveLength(0);
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-  await expect(page.locator('#auth-email')).toBeVisible();
+  await expect(page.locator('#auth-phone')).toBeVisible();
 });
 
 test('profile server outage offers safe retry without showing anonymous login or guessing refresh', async ({ context, page }) => {

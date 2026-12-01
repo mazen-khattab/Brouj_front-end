@@ -28,6 +28,7 @@ function Table({ project }: { project: ProjectDto }) {
     value == null ? missing : formatNumber(value / 100, locale, { style: "percent", maximumFractionDigits: 4 });
   const initiative = project.projectType === ProjectType.Initiative;
   const headers = ["unitNumber", "unitArea", "floor", "trend", "startingMeterPrice", "excellencePercentage", "meterPrice", "amenities", "unitPrice"];
+
   return (
     <div id="project-units" className="grid min-w-0 gap-5">
       <PublicReadPanel result={result} reload={reload}>
@@ -63,7 +64,7 @@ function Table({ project }: { project: ProjectDto }) {
                           key={header}
                           scope="col"
                           className={
-                            "min-w-32 border-e border-accent/20 px-5 py-4 text-start font-medium" +
+                            "min-w-24 border-e border-accent/20 px-5 py-4 text-start font-medium" +
                             (header === "unitNumber" ? " sticky start-0 z-20 bg-primary-deep" : "")
                           }
                         >
@@ -71,21 +72,27 @@ function Table({ project }: { project: ProjectDto }) {
                         </th>
                       ))}
                       {initiative && (
-                        <th scope="col" className="min-w-36 px-5 py-4 text-start font-medium">
-                          {t("percentage")}
-                        </th>
-                      )}
-                      {initiative && (
-                        <th scope="col" className="min-w-36 px-5 py-4 text-start font-medium">
-                          {t("PricingDate")}
-                        </th>
+                        <>
+                          <th scope="col" className="min-w-36 px-5 py-4 text-start font-medium">
+                            {t("percentage")}
+                          </th>
+                          <th scope="col" className="min-w-36 px-5 py-4 text-start font-medium">
+                            {t("PricingDate")}
+                          </th>
+                          <th scope="col" className="min-w-36 px-5 py-4 text-start font-medium">
+                            {t("reservationCount")}
+                          </th>
+                          <th scope="col" className="min-w-36 px-5 py-4 text-start font-medium">
+                            {t("reservationWithOrderCount")}
+                          </th>
+                        </>
                       )}
                       {stages.map((stage, index) => (
                         <th
                           key={index}
                           scope="col"
                           aria-label={stage.isCompleted ? `${stage.stageName}, ${t("stageCompleted")}` : undefined}
-                          className="min-w-44 border-s border-accent/20 px-5 py-4 text-start font-medium"
+                          className="min-w-40 border-s border-accent/20 px-5 py-4 text-start font-medium"
                         >
                           <span className={stage.isCompleted ? "line-through decoration-white/50 decoration-1" : undefined}>
                             <BidiText direction="auto">{stage.stageName}</BidiText>
@@ -98,7 +105,7 @@ function Table({ project }: { project: ProjectDto }) {
                             {t(header)}
                           </th>
                         ))}
-                      <th scope="col" className="min-w-40 border-s border-accent/20 px-5 py-4 text-start font-medium">
+                      <th scope="col" className="min-w-36 border-s border-accent/20 px-5 py-4 text-start font-medium">
                         {t("finishingDate")}
                       </th>
                     </tr>
@@ -142,7 +149,7 @@ function Table({ project }: { project: ProjectDto }) {
                               <BidiText direction="auto">{cell}</BidiText>
                             </td>
                           ))}
-                          <td className="min-w-48 px-5 py-5">
+                          <td className="min-w-28 px-5 py-5">
                             <span className="block">
                               {t("garage")}: {t(unit.isGarage ? "yes" : "no")}
                             </span>
@@ -151,11 +158,15 @@ function Table({ project }: { project: ProjectDto }) {
                             </span>
                           </td>
                           <td className="whitespace-nowrap px-5 py-5 font-medium tabular-nums">{money(unit.totalPrice)}</td>
-                          {initiative && <td className="whitespace-nowrap px-5 py-5 tabular-nums">{percent(unit.percentage)}</td>}
                           {initiative && (
-                            <td className="whitespace-nowrap px-5 py-5">
-                              {unit.pricingDate ? formatDateTime(unit.pricingDate, locale, { dateStyle: "medium" }) : missing}
-                            </td>
+                            <>
+                              <td className="whitespace-nowrap px-5 py-5 tabular-nums">{percent(unit.percentage)}</td>
+                              <td className="whitespace-nowrap px-5 py-5">
+                                {unit.pricingDate ? formatDateTime(unit.pricingDate, locale, { dateStyle: "medium" }) : missing}
+                              </td>
+                              <td className="whitespace-nowrap px-5 py-5 tabular-nums">{unit.reservationsWithoutOrderCount}</td>
+                              <td className="whitespace-nowrap px-5 py-5 tabular-nums">{unit.reservationsWithPendingOrderCount}</td>
+                            </>
                           )}
                           {stages.map((stage, index) => {
                             const value = unit.stages?.[index];

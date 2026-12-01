@@ -1017,7 +1017,7 @@
       "source": "src/Brouj.Application/Common/DTOs/LoginInput.cs",
       "properties": [
         {
-          "name": "email",
+          "name": "phone",
           "csharpType": "string",
           "nullable": false,
           "requiredMember": false,
@@ -2995,6 +2995,13 @@
           "defaultExpression": null
         },
         {
+          "name": "finishingDate",
+          "csharpType": "DateTimeOffset?",
+          "nullable": true,
+          "requiredMember": false,
+          "defaultExpression": null
+        },
+        {
           "name": "totalPrice",
           "csharpType": "decimal",
           "nullable": false,
@@ -3004,6 +3011,27 @@
         {
           "name": "percentage",
           "csharpType": "decimal?",
+          "nullable": true,
+          "requiredMember": false,
+          "defaultExpression": null
+        },
+        {
+          "name": "unitSavingPercentage",
+          "csharpType": "decimal?",
+          "nullable": true,
+          "requiredMember": false,
+          "defaultExpression": null
+        },
+        {
+          "name": "reservationsWithoutOrderCount",
+          "csharpType": "int?",
+          "nullable": true,
+          "requiredMember": false,
+          "defaultExpression": null
+        },
+        {
+          "name": "reservationsWithPendingOrderCount",
+          "csharpType": "int?",
           "nullable": true,
           "requiredMember": false,
           "defaultExpression": null
@@ -3205,6 +3233,20 @@
         {
           "name": "unitSavingPercentage",
           "csharpType": "decimal?",
+          "nullable": true,
+          "requiredMember": false,
+          "defaultExpression": null
+        },
+        {
+          "name": "reservationsWithoutOrderCount",
+          "csharpType": "int?",
+          "nullable": true,
+          "requiredMember": false,
+          "defaultExpression": null
+        },
+        {
+          "name": "reservationsWithPendingOrderCount",
+          "csharpType": "int?",
           "nullable": true,
           "requiredMember": false,
           "defaultExpression": null
@@ -3939,7 +3981,7 @@
     },
     {
       "source": "src/Brouj.Application/Common/DTOs/LoginInputValidator.cs",
-      "rules": "public sealed class LoginInputValidator : AbstractValidator<LoginInput>\n{\n    public LoginInputValidator()\n    {\n        RuleLevelCascadeMode = CascadeMode.Stop;\n        ClassLevelCascadeMode = CascadeMode.Stop;\n\n        RuleFor(input => input.Email).Email();\n        RuleFor(input => input.Password).NotNull().MinimumLength(1);\n    }\n}"
+      "rules": "public sealed class LoginInputValidator : AbstractValidator<LoginInput>\n{\n    public LoginInputValidator()\n    {\n        RuleLevelCascadeMode = CascadeMode.Stop;\n        ClassLevelCascadeMode = CascadeMode.Stop;\n\n        RuleFor(input => input.Phone).EgyptianPhone();\n        RuleFor(input => input.Password).NotNull().MinimumLength(1);\n    }\n}"
     },
     {
       "source": "src/Brouj.Application/Common/DTOs/PasswordChangeInputValidator.cs",
